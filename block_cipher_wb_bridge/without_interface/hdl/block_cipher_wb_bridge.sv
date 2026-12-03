@@ -67,7 +67,7 @@ module block_cipher_wb_bridge #(
   genvar i;
 
 
-  assign wb_rty_o = 1;
+  assign wb_rty_o = 0;
 
   logic [WB_DATA_WIDTH-1:0] bank_register[31:0];
   generate
@@ -77,7 +77,7 @@ module block_cipher_wb_bridge #(
       ) r_banks (
           .clk(wb_clk),
           .cl(wb_rst),
-          .w(wb_adr_i == (i * OFFSET_ADDR) ? (wb_stb_i & wb_we_i) : 0),
+          .w(wb_adr_i == (i * OFFSET_ADDR) ? (wb_cyc_i & wb_stb_i & wb_we_i) : 0),
           .din(wb_dat_i),
           .dout(bank_register[i])
       );
@@ -139,7 +139,7 @@ module block_cipher_wb_bridge #(
         next_state = IDLE;
       end
       IDLE: begin
-        if (wb_stb_i) begin
+        if (wb_stb_i & wb_cyc_i) begin
           case (wb_adr_i)
             RST_CIPHER: next_state = RST_OP_0;
             START_ENC: next_state = START_OP_0;
